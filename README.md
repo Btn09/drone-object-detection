@@ -105,8 +105,8 @@ curl -F "dosya=@ornekler/drone_2.jpg" http://127.0.0.1:8000/tespit
 With Docker (CPU):
 
 ```bash
-docker build -t drone-tespit .
-docker run -p 8000:8000 drone-tespit
+docker build -t drone-object-detection .
+docker run -p 8000:8000 drone-object-detection
 ```
 
 ## Running

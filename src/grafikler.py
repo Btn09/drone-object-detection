@@ -12,13 +12,19 @@ from ultralytics import YOLO
 
 from .cikarim import Tespit
 from .dilimleme import tam_tahmin
-from .veri import KOK, SINIFLAR, SINIFLAR_TR
+from .veri import KOK, SINIFLAR
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 RAPOR = KOK / "reports"
 GRAFIK = RAPOR / "figures"
+SINIFLAR_EN = ["pedestrian", "people", "bicycle", "car", "van",
+               "truck", "tricycle", "awning tricycle", "bus", "motorcycle"]
+
+
+def deneme_adi(ad):
+    return ad.replace("tam görüntü", "full image").replace("parçalı", "tiled")
 
 
 def egitim_egrileri():
@@ -30,10 +36,10 @@ def egitim_egrileri():
         eksen.plot(d["epoch"], d["metrics/mAP50-95(B)"], "--", label=f"{ad} mAP50-95")
         shutil.copy(KOK / "runs" / ad / "results.csv", RAPOR / f"egitim_{ad}.csv")
     eksen.set_xlabel("Epoch")
-    eksen.set_ylabel("Doğrulama mAP")
+    eksen.set_ylabel("Validation mAP")
     eksen.grid(alpha=0.3)
     eksen.legend(fontsize=8)
-    eksen.set_title("Eğitim eğrileri (doğrulama seti)")
+    eksen.set_title("Training curves (validation set)")
     plt.tight_layout()
     plt.savefig(GRAFIK / "egitim_egrileri.png", dpi=140)
     plt.close(fig)
@@ -46,12 +52,12 @@ def boyut_grafigi():
     genislik = 0.8 / len(d)
     for i, satir in d.iterrows():
         eksen.bar(x + (i - (len(d) - 1) / 2) * genislik, satir[["AP_kucuk", "AP_orta", "AP_buyuk"]].values,
-                  genislik, label=f"{satir['deneme']} ({satir['ms_goruntu']:.0f} ms)")
-    eksen.set_xticks(x, ["Küçük (<32²)", "Orta", "Büyük (>96²)"])
+                  genislik, label=f"{deneme_adi(satir['deneme'])} ({satir['ms_goruntu']:.0f} ms)")
+    eksen.set_xticks(x, ["Small (<32²)", "Medium", "Large (>96²)"])
     eksen.set_ylabel("AP@[.5:.95]")
     eksen.grid(axis="y", alpha=0.3)
     eksen.legend(fontsize=7, ncol=2)
-    eksen.set_title("Nesne boyutuna göre başarı (test seti)")
+    eksen.set_title("AP by object size (test set)")
     plt.tight_layout()
     plt.savefig(GRAFIK / "boyuta_gore_ap.png", dpi=140)
     plt.close(fig)
@@ -63,12 +69,12 @@ def sinif_grafigi():
     fig, eksen = plt.subplots(figsize=(10, 4))
     x = np.arange(len(SINIFLAR))
     for i, ad in enumerate(secim):
-        eksen.bar(x + (i - 0.5) * 0.4, [d.loc[ad, f"AP50_{s}"] for s in SINIFLAR], 0.4, label=ad)
-    eksen.set_xticks(x, SINIFLAR_TR, rotation=30, ha="right")
+        eksen.bar(x + (i - 0.5) * 0.4, [d.loc[ad, f"AP50_{s}"] for s in SINIFLAR], 0.4, label=deneme_adi(ad))
+    eksen.set_xticks(x, SINIFLAR_EN, rotation=30, ha="right")
     eksen.set_ylabel("AP50")
     eksen.grid(axis="y", alpha=0.3)
     eksen.legend(fontsize=8)
-    eksen.set_title("Sınıf bazında AP50 (test seti)")
+    eksen.set_title("AP50 by class (test set)")
     plt.tight_layout()
     plt.savefig(GRAFIK / "sinif_ap50.png", dpi=140)
     plt.close(fig)
@@ -80,11 +86,11 @@ def ornek_tespit(dosya="drone_2.jpg", esik=0.3):
     m1024 = YOLO(KOK / "models" / "yolo11s_1024.pt")
     paneller = []
     for baslik, (k, s, c) in [
-        ("640 model, tam görüntü", tam_tahmin(m640, goruntu, imgsz=640)),
-        ("1024 model, tam görüntü 1536", tam_tahmin(m1024, goruntu, imgsz=1536)),
+        ("640 model, full image", tam_tahmin(m640, goruntu, imgsz=640)),
+        ("1024 model, full image 1536", tam_tahmin(m1024, goruntu, imgsz=1536)),
     ]:
         tut = s >= esik
-        paneller.append((f"{baslik}: {tut.sum()} nesne",
+        paneller.append((f"{baslik}: {tut.sum()} objects",
                          cv2.cvtColor(Tespit.ciz(goruntu, k[tut], c[tut]), cv2.COLOR_BGR2RGB)))
     fig, eksenler = plt.subplots(1, 2, figsize=(16, 5))
     for eksen, (baslik, img) in zip(eksenler, paneller):

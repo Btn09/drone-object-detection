@@ -21,7 +21,7 @@ async def lifespan(app):
     durum.clear()
 
 
-app = FastAPI(title="Drone Nesne Tespiti", lifespan=lifespan)
+app = FastAPI(title="Drone Object Detection", lifespan=lifespan)
 
 
 def oku(dosya):

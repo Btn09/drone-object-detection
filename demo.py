@@ -23,7 +23,7 @@ def calistir(goruntu, parcali, esik):
     return cizili, f"**Toplam {len(nesneler)} nesne**\n\n| Sınıf | Adet |\n|---|---|\n{satirlar}"
 
 
-with gr.Blocks(title="Drone Nesne Tespiti") as arayuz:
+with gr.Blocks(title="Drone Object Detection") as arayuz:
     gr.Markdown("## Drone Görüntülerinde Nesne Tespiti\nYaya, araç, motosiklet, otobüs gibi 10 sınıf. "
                 "Varsayılan olarak tam görüntü yüksek çözünürlükte taranıyor; parçalı tarama da seçilebilir.")
     with gr.Row():
